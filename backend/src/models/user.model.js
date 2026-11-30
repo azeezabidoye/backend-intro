@@ -47,13 +47,13 @@ userSchema.pre("save", async function (next) {
     this.password = await bcrypt.hash(this.password, salt);
     next();
   } catch (error) {
-    next(error);
+    console.error("Error hashing password:", error);
   }
 });
 
 // Method to compare the provided password with the hashed password in the database
-userSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
+userSchema.methods.comparePassword = async function (password) {
+  return bcrypt.compare(password, this.password);
 };
 
 // Create and export the User model based on the defined schema
