@@ -68,7 +68,7 @@ const loginUser = async (req, res) => {
 
     // If the password is invalid, return an error
     if (!isPasswordValid) {
-      return res.status(401).json({ message: "Invalid password" });
+      return res.status(400).json({ message: "Invalid password" });
     }
 
     // Update the loggedIn field to true for the user
