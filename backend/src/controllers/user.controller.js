@@ -73,7 +73,17 @@ const loginUser = async (req, res) => {
 
     // Update the loggedIn field to true for the user
     user.loggedIn = true;
-    await user.save();
+
+    // Send a success response
+    res.status(200).json({
+      message: "User logged in successfully",
+      user: {
+        id: user._id,
+        email: user.email,
+        username: user.username,
+        loggedIn: user.loggedIn,
+      },
+    });
   } catch (error) {
     res
       .status(500)
