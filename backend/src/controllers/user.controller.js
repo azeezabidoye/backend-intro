@@ -30,7 +30,7 @@ const registerUser = async (req, res) => {
       loggedIn: false, // Set the loggedIn field to false by default
     });
 
-    // Send a success response0
+    // Send a success response
     res.status(201).json({
       message: "User registered successfully",
       user: { id: user._id, email: user.email, username: user.username },

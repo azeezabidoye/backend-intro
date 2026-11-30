@@ -434,3 +434,157 @@ import { User } from "../models/user.model.js";
 ```javascript
 export default { registerUser };
 ```
+
+## How App Calls The Routes
+
+Each and every route is imported into the `app.js` file and used by the app
+
+```javascript
+import userRoutes from "./routes/user.route.js";
+app.use("/api/v1/users", userRoutes);
+```
+
+**Journey of a Request**
+How a `request` flows through an app:
+
+- Incoming Request
+  |
+  v
+- app.js #Receives the request
+  |
+  v
+- routes #Checks the address (URL, path) and the HTTP method (GET, POST)
+  |
+  v
+- controller # does the task by fetching, saving, deleting etc as provided in the request
+  |
+  v
+- Response (sent back to user)
+
+## Update User Route for Register
+
+- Import the `registerUser()` function into the `user.route.js` file
+
+```javascript
+import { registerUser } from "../controllers/user.controller.js";
+```
+
+- Create the route for `registerUser()` with the URL, path and HTTP method
+
+```javascript
+router.route("/register").post(registerUser); //{routerClass}.{routeMethod}({path}).{HTTP method}(controller)
+```
+
+- When the request goes into `app.js`, it will go through the `path` provided
+
+```javascript
+app.use("/api/v1/users", userRoutes);
+```
+
+- It will then be directed to the `register` logic of `userRoute` file
+- The `Route()` calls the HHTP method while the `controller`
+- The `controller` sends the `response` to the `request`
+
+**HTTP Cheat Sheet**
+
+- Hypertext Transfer protocol is how computers (client - server) talk over the web
+- Used by browsers, Postman, cURL etc to request and send data
+
+**HTTP Methods**
+
+- GET: fetch/get data (get a user)
+- POST: Create data (register, login, post content, place order)
+- PUT: Update whole (replace a user's profile)
+- PATCH: Update a part (replace an info in a user's folder)
+- DELETE: Delete data (delete user, post)
+
+**HTTP Status Codes**
+
+- 200: OK - Request successful
+- 201: Created - Something new created
+- 204: No Content - Success but no data to send back
+- 400: Bad Request - Wrong request (invalid input)
+- 403: Forbidden - Not allowed to do this
+- 404: Not Found - Nothing here at this address
+- 409: Conflict - Data already exists or clashes
+- 500: Internal Server Error - Server messed up (not your fault)
+
+## Testing API with Postman
+
+Postman is an application for API development and API testing
+
+- Open Postman
+- Choose a new `workspace` and name it
+- Create a new `collection` e.g auth for register, login and logout
+- Click the `(+)` icon on the collection name in the side bar to make request
+- Add request name e.g register
+- Method: POST
+- URL: urlllllllll
+- Select `body` from the navbar
+- Select the radio-button for `raw`
+- Ensure that the format is JSON
+- Write JSON object in the open text area to perform the designated task of "register"
+  HINT: Fill out an object of data providing them according to the Mongoose Schema/structure
+
+```javascript
+{
+    "username": "johndoe",
+    "email": "johndoe@example.com",
+    "password": "1234567"
+}
+```
+
+- Click the `send` button beside the `url` field
+  > _You will get some `response` in the console below the text area_
+
+```javascript
+{
+    "message": "User registered successfully",
+    "user": {
+        "id": "6b0d409bcc550efd81ce1517",
+        "email": "johndoe@example.com",
+        "username": "johndoe"
+    }
+}
+```
+
+HINT: The `response` above is what was returned from the controller in thr `registerUser()` function
+
+```javascript
+    // Send a success response
+    res.status(201).json({
+      message: "User registered successfully",
+      user: { id: user._id, email: user.email, username: user.username },
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error registering user", error: error.message });
+  }
+```
+
+## View Documment In Database
+
+- Open the project overview page on the MongoDB Atlas platform
+- Lookout for the `Browse Collections` button mid-top-right
+- Click on the "test" or any other available collection in the side-bar
+- Proceed to opening the user directory to view documents
+- Each succesfully registered user will have all their info provided in this format:
+
+```javascript
+_id: ObjectId("6b0d409bcc550efd81ce1517");
+username: "johndoe";
+email: "johndoe@example.com";
+password: "1234567";
+createdAt: ISODate("2026-11-30T09:23:39.565+00:00");
+updatedAt: ISODate("2026-11-30T09:23:39.565+00:00");
+__v: 0;
+```
+
+==========================================================================================
+
+```javascript
+
+```
+
+========================================================================================
