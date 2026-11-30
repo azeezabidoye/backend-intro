@@ -30,6 +30,7 @@ const userSchema = new Schema(
       required: true,
       minlength: 6,
       maxlength: 50,
+      loggedIn: false, // Add a loggedIn field to track the user's login status
     },
   },
   {
@@ -53,7 +54,7 @@ userSchema.pre("save", async function (next) {
 
 // Method to compare the provided password with the hashed password in the database
 userSchema.methods.comparePassword = async function (password) {
-  return bcrypt.compare(password, this.password);
+  return bcrypt.compare(candidatePassword, this.password);
 };
 
 // Create and export the User model based on the defined schema
