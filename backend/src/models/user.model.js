@@ -1,6 +1,9 @@
 // Import Mongoose module & Schema constructor from the "mongoose" package
 import mongoose, { Schema } from "mongoose";
 
+// Import the bcryptjs package for password hashing
+import bcrypt from "bcryptjs";
+
 // Define the User schema with fields for name, email, and password
 const userSchema = new Schema(
   {
