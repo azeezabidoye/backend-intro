@@ -63,6 +63,11 @@ const loginUser = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // Check if user is already logged in
+    if (!user.loggedIn) {
+      return res.status(400).json({ message: "User is already logged in" });
+    }
+
     // Compare the provided password with the hashed password in the database
     const isPasswordValid = await user.comparePassword(password);
 

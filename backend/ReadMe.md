@@ -583,6 +583,144 @@ __v: 0;
 
 - Observe the green-indicator showing the status `201 Created`
 
+## Hashing Password
+
+The last update from the database revealed the password of the user in plain text which absolutely risky and unprofessional
+It is mandatory to hash the password of users during registration and for that we need to update the logic in the `user.model.js`
+
+- Install the `bcrypt` plugin
+
+```bash
+npm install bcrypt
+```
+
+- Import the `bcrypt` dependency into `user.model.js`
+
+```javascript
+import bcrypt from "bcrypt";
+```
+
+- Right below the `userSchema` class, configure the password hash
+
+```javascript
+// Pre-save middleware to hash the password before saving the user document
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) {
+    return next();
+  }
+  try {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+  } catch (error) {
+    console.error("Error hashing password:", error);
+  }
+});
+```
+
+- The code above relates how the `userSchema` structure is configured to hash password before saving user data
+- The async function taking `next()` as the only parameter
+- A condition to check if the password was updated recently using the `isModified()` method to compare the `password` property provided in the `userSchema` this function is pointing to
+- Then saving password as `this.password` to point directly to the `password` property of the `userSchema`
+- Use `try & catch` method to generate `salt` with the `bcrypt.genSalt()` method
+- Bcrypt come to play where the hashing method takes the `password` and the `salt` as arguements
+- Finally, call `next()` function for the function to proceed to other/next logic
+- Catch the error
+
+## Comparing Hashed Passwords
+
+- During login, there is need to compare the password provided by user with the one saved during registration
+- This is done by using the `compare()` mebthod provided in the `methods()` function attached to `userSchema` class
+- With an async function which takes the password as a parameter and return the result of using the `compare()` method of `bcrypt` on the password parsed-in and the `password` property of the `userSchema`
+
+```javascript
+userSchema.methods.comparePassword = async function (password) {
+  return bcrypt.compare(password, this.password);
+};
+```
+
+TASK: Create a new user and check the result in MongoDB database, you will see the `password` field hashed
+
+```javascript
+_id: ObjectId("6b0da9db515da3d25077756e");
+username: "bobmarley";
+email: "bobmarley@example.com";
+password: "$2b$10$QUiV5wZ74mtuSoUKbwituO3s.Jc5UMjFaKMQVluvFsCSS22kGCnum";
+createdAt: ISODate("2026-11-30T16:52:43.451+00:00");
+updatedAt: ISODate("2026-11-30T16:52:43.451+00:00");
+__v: 0;
+```
+
+## Login User
+
+- Open the `user.controller.js` to add an async function using `try & catch` to create the login logic for users as `userLogin()`
+- Create some validations:
+  - Check if the user exists or already logged in
+  - Compare passwords
+  - Set `loggedIn` boolean on `password` to `true`
+  - Return the response with a `200` status code and `user` information like id, username, email and login-status
+
+```javascript
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Basic validation to check if both email and password are provided
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ message: "Email and password are required" });
+    }
+
+    // Find the user by email in the database
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    // If the user is not found, return an error
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Compare the provided password with the hashed password in the database
+    const isPasswordValid = await user.comparePassword(password);
+
+    // If the password is invalid, return an error
+    if (!isPasswordValid) {
+      return res.status(400).json({ message: "Invalid password" });
+    }
+
+    // Update the loggedIn field to true for the user
+    user.loggedIn = true;
+
+    // Send a success response
+    res.status(200).json({
+      message: "User logged in successfully",
+      user: {
+        id: user._id,
+        email: user.email,
+        username: user.username,
+        loggedIn: user.loggedIn,
+      },
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error logging in user", error: error.message });
+  }
+};
+```
+
+- Import the `login()` function into the router at `user.router.js`
+
+```javascript
+import { loginUser, registerUser } from "../controllers/user.controller.js";
+```
+
+- Declare the route for the login function imported
+
+```javascript
+router.route("/login").post(loginUser);
+```
+
 ========================================================================================
 
 ```javascript
