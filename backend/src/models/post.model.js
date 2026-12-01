@@ -29,3 +29,6 @@ const postSchema = new Schema(
     timestamps: true, // Automatically add createdAt and updatedAt fields
   },
 );
+
+// Create and export the Post model based on the defined schema
+export const Post = mongoose.model("Post", postSchema);
