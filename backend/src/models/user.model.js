@@ -29,8 +29,11 @@ const userSchema = new Schema(
       type: String,
       required: true,
       minlength: 6,
-      maxlength: 50,
-      loggedIn: false, // Add a loggedIn field to track the user's login status
+      maxlength: 60,
+    },
+    loggedIn: {
+      type: Boolean,
+      default: false,
     },
   },
   {
@@ -39,17 +42,12 @@ const userSchema = new Schema(
 );
 
 // Pre-save middleware to hash the password before saving the user document
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   if (!this.isModified("password")) {
-    return next();
+    return;
   }
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    console.error("Error hashing password:", error);
-  }
+
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 // Method to compare the provided password with the hashed password in the database

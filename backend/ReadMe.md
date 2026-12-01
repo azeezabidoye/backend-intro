@@ -680,6 +680,11 @@ const loginUser = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // Check if user is already logged in
+    if (!user.loggedIn) {
+      return res.status(400).json({ message: "User is already logged in" });
+    }
+
     // Compare the provided password with the hashed password in the database
     const isPasswordValid = await user.comparePassword(password);
 
@@ -721,7 +726,22 @@ import { loginUser, registerUser } from "../controllers/user.controller.js";
 router.route("/login").post(loginUser);
 ```
 
-========================================================================================
+## Test User-Login With Postman
+
+- Click the `(+)` icon on the `auth collections` in the side-bar to make a new request
+- Name the request "login"
+- Add URL link and "save"
+- Select "body"
+- Choose "raw" and leave the format as JSON
+
+```javascript
+{
+    "email": "bobmarley@example.com",
+    "password": "7654321"
+}
+```
+
+HINT: If the request says `OK` and produce a result in the console, that means login successful
 
 ```javascript
 
