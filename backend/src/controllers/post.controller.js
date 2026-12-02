@@ -55,7 +55,7 @@ const updatePost = async (req, res) => {
     const updatedPost = await Post.findByIdAndUpdate(
       id,
       { name, description, age },
-      { new: true }, // Return the updated document
+      { returnDocument: "after" }, // Return the updated document
     );
     // If the post is not found, return a 404 error
     if (!updatedPost) {
@@ -71,4 +71,26 @@ const updatePost = async (req, res) => {
   }
 };
 
-export { createPost, getAllPosts, updatePost };
+const deletePost = async (req, res) => {
+  try {
+    // Extract the post ID from the request parameters
+    const { id } = req.params;
+
+    // Find the post by ID and delete it from the database
+    const deletedPost = await Post.findByIdAndDelete(id);
+
+    // If the post is not found, return a 404 error
+    if (!deletedPost) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    // Send a success response indicating that the post was deleted
+    res.status(200).json({ message: "Post deleted successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+export { createPost, getAllPosts, updatePost, deletePost };
