@@ -46,6 +46,11 @@ const updatePost = async (req, res) => {
     // Extract the updated fields from the request body
     const { name, description, age } = req.body;
 
+    // Basic validation to check if all required fields are provided
+    if (!name || !description || !age) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
     // Find the post by ID and update it with the new data
     const updatedPost = await Post.findByIdAndUpdate(
       id,
