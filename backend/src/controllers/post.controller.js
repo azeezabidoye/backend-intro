@@ -23,3 +23,47 @@ const createPost = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+const getAllPosts = async (req, res) => {
+  try {
+    // Fetch all posts from the database using the Post model
+    const posts = await Post.find();
+
+    // Send a success response with the retrieved posts
+    res.status(200).json({ message: "Posts retrieved successfully", posts });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const updatePost = async (req, res) => {
+  try {
+    // Extract the post ID from the request parameters
+    const { id } = req.params;
+
+    // Extract the updated fields from the request body
+    const { name, description, age } = req.body;
+
+    // Find the post by ID and update it with the new data
+    const updatedPost = await Post.findByIdAndUpdate(
+      id,
+      { name, description, age },
+      { new: true }, // Return the updated document
+    );
+    // If the post is not found, return a 404 error
+    if (!updatedPost) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    // Send a success response with the updated post
+    res.status(200).json({ message: "Post updated successfully", updatedPost });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+export { createPost, getAllPosts, updatePost };
