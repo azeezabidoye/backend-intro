@@ -743,6 +743,138 @@ router.route("/login").post(loginUser);
 
 HINT: If the request says `OK` and produce a result in the console, that means login successful
 
+## CRUD Operation
+
+Means Create, Read, Update and Delete.
+
+- Create a file to model the post schema as `post.model.js` in the `model` directory
+- Import `mongoose` and `{Schema}` from mongoose
+- Create a `postSchema()` class using `new Schema` class
+- Insert two curly brases to separate data structure from timestamps
+- Fill the necessary instructions for `name`, `description` and `age` properties
+- Export the schema to become reusable
+
+## The Post Controller
+
+- Create a controller file in the `controller` dir named `post.controller.js`
+- Import the data structure/schema
+- Save all the logics for creating posts in the `createPost()` function
+- Extract the required detail from the body
+- Add basic validations to see if all required fields are filled
+- Create post, send a success message and `catch` internal error
+- Export `createPost()` function as an object property
+
+## The Post Route
+
+- Create a `post.route.js` file in the `routes` folder
+- Import the `createPost()` from the controller
+- Define a variable for the router and export it
+
+```javascript
+export default router;
+```
+
+- Define the router for `createPost`
+
+```javascript
+router.route("/create-post").post(createPost);
+```
+
+- Import the post Route into `app.js`
+- Define how the app will use the route provided
+
+## Testing Post with Postman
+
+- Create a new collection as "crud"
+- Add a request for `createPost`
+- Add the link, header, raw & json config
+- Insert the required data in the text field
+
+```javascript
+{
+    "name": "Fela Kuti",
+    "description": "Kolomentality",
+    "age": 56
+}
+```
+
+RESULT:
+
+```javascript
+{
+    "message": "Post created successfully",
+    "post": {
+        "name": "Fela Kuti",
+        "description": "Kolomentality",
+        "age": 56,
+        "_id": "6b1028ba399a1f0e691ff8c3",
+        "createdAt": "2026-12-02T14:18:34.753Z",
+        "updatedAt": "2026-12-02T14:18:34.753Z",
+        "__v": 0
+    }
+}
+```
+
+## Reading all the posts
+
+- Create an async function for `getPosts()` using `try&catch`
+- Create a variable to svae the posts using `find()` method on the `Post` schema
+- Return the response with `200` status
+- Catch the error and export
+- Import `getPost()` into the router file
+- Define the route usinf Express Router
+
+## Reading Posts With Postman
+
+- Create a new request under crud collections
+- GET, link, No Header, No Raw just Save and Send
+  NB: All posts are listed in the console
+
+## Updating A Post
+
+- Posts can be updated using `PATCH` method and the `id` of the post
+- Create `updatePost()` async function with `try&catch` in the posts controller
+- Extract the post ID from the request parameters since we will find by ID
+- Extract the field that needs to be updated
+- Use the `findByIdAndUpdate()` method on the `Post` schema and save result as `updatePost`
+- Export `updatePost`
+- Import the function into the post router
+- Define the `updatePost` route
+
+## Updating Post With Postman
+
+- Create a new request under crud collections named `update-post`, PATCH, Link plus ID of the post
+- Select Raw and leave the format as Json and save the configuration
+- Insert the updated document in the text area:
+
+```javascript
+{
+    "name": "Patrice Evra",
+    "description": "Let's Go united",
+    "age": 40
+}
+```
+
+NB: Response says `OK` and return the updated document means updating successful
+
+## Delete Post
+
+- Add a new `deletePost()` async function to the posts controller using `try&catch`
+- Extract the ID of the post to be deleted
+- Use the `findByIdAndDelete(id)` method of the Post schema and provide the ID as the only argument
+- Create a basic validation to see if post exists
+- Send response `OK` and catch the internal error
+- Export the `deletePost()` function
+- Import the `deletePost` route in the post router and define the route
+
+## Delete Post With Postman
+
+Like the GET HTTP method, the DELETE method doesn't require any input
+
+- Create `delete-post` request under crud-collection
+- Select DELETE method, provide the URL link with the post ID
+- # Save and Send
+
 ```javascript
 
 ```
